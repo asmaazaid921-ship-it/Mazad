@@ -1,0 +1,19 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Tt]mp/
+
+## Visual Studio cache / temporary files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Sensitive info
+appsettings.Production.json
+
+## OS files
+.DS_Store
+Thumbs.db

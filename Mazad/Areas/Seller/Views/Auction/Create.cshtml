@@ -1,0 +1,91 @@
+@model Mazad.ViewModels.AuctionItemVM
+@{
+    ViewData["Title"] = "طرح مزاد جديد";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h4 class="fw-bold mb-0 text-warning"><i class="bi bi-plus-circle-fill me-2"></i>طرح سلعة جديدة للمزاد</h4>
+                <p class="text-muted small mb-0">املأ البيانات التالية لفتح المزاد أمام المشترين</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="مثال: آيفون 15 برو ماكس 256 جيجا بحالة ممتازة" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select form-select-lg">
+                                <option value="">-- اختر التصنيف المناسب --</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="EndTime" class="form-label fw-semibold"></label>
+                            <input asp-for="EndTime" type="datetime-local" class="form-control form-select-lg" />
+                            <span asp-validation-for="EndTime" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="StartingPrice" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <input asp-for="StartingPrice" class="form-control" type="number" step="1" />
+                                <span class="input-group-text">ج.م</span>
+                            </div>
+                            <span asp-validation-for="StartingPrice" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="MinBidIncrement" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <input asp-for="MinBidIncrement" class="form-control" type="number" step="1" />
+                                <span class="input-group-text">ج.م</span>
+                            </div>
+                            <span asp-validation-for="MinBidIncrement" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" rows="4" class="form-control" placeholder="اكتب وصفاً مفصلاً للمنتج، حالته، الملحقات إن وجدت..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="MainImageFile" class="form-label fw-semibold"></label>
+                            <input asp-for="MainImageFile" type="file" class="form-control" accept="image/*" />
+                            <small class="text-muted">الصورة الأساسية التي تظهر في بطاقة المزاد</small>
+                            <span asp-validation-for="MainImageFile" class="text-danger small d-block"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="AdditionalImages" class="form-label fw-semibold"></label>
+                            <input asp-for="AdditionalImages" type="file" class="form-control" multiple accept="image/*" />
+                            <small class="text-muted">يمكنك اختيار أكثر من صورة إضافية بزوايا مختلفة</small>
+                            <span asp-validation-for="AdditionalImages" class="text-danger small d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-warning btn-lg rounded-pill px-5 fw-bold">
+                            <i class="bi bi-hammer me-1"></i> فتح المزاد ونشره
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
