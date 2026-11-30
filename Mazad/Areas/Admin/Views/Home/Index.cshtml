@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "لوحة التحكم الرئيسية";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-warning me-2"></i>لوحة الإدارة والإحصائيات</h3>
+    <p class="text-muted">مراقبة أداء منصة مزاد، العمليات الحية، وحجم التداولات</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-primary mb-1"><i class="bi bi-tags display-6"></i></div>
+            <div class="fw-bold fs-4">@ViewBag.TotalAuctions</div>
+            <small class="text-muted">إجمالي المزادات</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-success mb-1"><i class="bi bi-broadcast display-6"></i></div>
+            <div class="fw-bold fs-4 text-success">@ViewBag.LiveAuctions</div>
+            <small class="text-muted">مزادات نشطة الآن</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-secondary mb-1"><i class="bi bi-check2-all display-6"></i></div>
+            <div class="fw-bold fs-4">@ViewBag.ClosedAuctions</div>
+            <small class="text-muted">مزادات مكتملة</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-warning mb-1"><i class="bi bi-hammer display-6"></i></div>
+            <div class="fw-bold fs-4 text-warning">@ViewBag.TotalBids</div>
+            <small class="text-muted">إجمالي المزايدات</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-info mb-1"><i class="bi bi-people display-6"></i></div>
+            <div class="fw-bold fs-4 text-info">@ViewBag.TotalUsers</div>
+            <small class="text-muted">المستخدمين المسجلين</small>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+            <div class="text-success mb-1"><i class="bi bi-cash-stack display-6"></i></div>
+            <div class="fw-bold fs-4 text-success">@(((decimal)ViewBag.TotalPayments).ToString("N0")) ج.م</div>
+            <small class="text-muted">إجمالي المبيعات المسددة</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Auctions -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">أحدث المزادات المطروحة</h5>
+                <a asp-controller="Auction" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>المزاد</th>
+                                <th>البائع</th>
+                                <th>السعر الحالي</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in (List<Mazad.Models.AuctionItem>)ViewBag.RecentAuctions)
+                            {
+                                bool isLive = !a.IsClosed && a.EndTime > DateTime.UtcNow;
+                                <tr>
+                                    <td class="fw-semibold">@a.Title</td>
+                                    <td>@a.Seller?.Name</td>
+                                    <td class="text-success fw-bold">@a.CurrentPrice.ToString("N2") ج.م</td>
+                                    <td>
+                                        <span class="badge @(isLive ? "bg-success" : "bg-secondary")">
+                                            @(isLive ? "نشط" : "مغلق")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bids -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="fw-bold mb-0">أحدث العروض المقدمة</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>المزايد</th>
+                                <th>المبلغ</th>
+                                <th>التوقيت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in (List<Mazad.Models.Bid>)ViewBag.RecentBids)
+                            {
+                                <tr>
+                                    <td>@b.Bidder?.Name</td>
+                                    <td class="text-primary fw-bold">@b.Amount.ToString("N2") ج.م</td>
+                                    <td class="text-muted small">@b.BidTime.ToLocalTime().ToString("MM/dd hh:mm tt")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

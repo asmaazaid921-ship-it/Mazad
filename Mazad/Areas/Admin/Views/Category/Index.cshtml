@@ -1,0 +1,60 @@
+@model IEnumerable<Mazad.Models.Category>
+@{
+    ViewData["Title"] = "إدارة التصنيفات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-folder-fill text-warning me-2"></i>إدارة التصنيفات</h3>
+        <p class="text-muted mb-0">إضافة وتعديل وحذف تصنيفات المنتجات في المنصة</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 fw-bold">
+        <i class="bi bi-plus-circle me-1"></i> إضافة تصنيف جديد
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>اسم التصنيف</th>
+                    <th>الوصف</th>
+                    <th>الحالة</th>
+                    <th class="text-center">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td class="fw-bold text-primary">@item.Name</td>
+                        <td>@item.Description</td>
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="badge bg-success">نشط</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">معطل</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3 me-1">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا التصنيف؟');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                    <i class="bi bi-trash"></i> حذف
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

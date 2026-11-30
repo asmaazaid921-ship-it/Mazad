@@ -1,0 +1,46 @@
+@model IEnumerable<Mazad.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1"><i class="bi bi-people-fill text-info me-2"></i>إدارة المستخدمين المسجلين</h3>
+    <p class="text-muted">عرض حسابات البائعين والمشترين وأدوارهم في المنصة</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>الاسم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>رقم الهاتف</th>
+                    <th>المدينة / العنوان</th>
+                    <th>تأكيد البريد</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>@(user.PhoneNumber ?? "-")</td>
+                        <td>@(user.Address ?? "-")</td>
+                        <td>
+                            @if (user.EmailConfirmed)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>مفعل</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">بانتظار التفعيل</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
