@@ -1,0 +1,53 @@
+@model Mazad.Models.AuctionItem
+@{
+    ViewData["Title"] = "تم الدفع بنجاح";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-4 p-md-5 bg-white">
+            <div class="mb-4">
+                <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex p-4">
+                    <i class="bi bi-check-circle-fill display-3"></i>
+                </div>
+            </div>
+
+            <h2 class="fw-bold text-success mb-2">تمت عملية الدفع بنجاح!</h2>
+            <p class="text-muted lead mb-4">تهانينا! لقد قمت بسداد قيمة المزاد وتأكيد حجز السلعة.</p>
+
+            <div class="bg-light rounded-4 p-4 text-start mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">تفاصيل إيصال السداد</h5>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">السلعة / المزاد:</span>
+                    <span class="fw-bold">@Model.Title</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">المبلغ المسدد:</span>
+                    <span class="fw-bold text-success fs-5">@Model.CurrentPrice.ToString("N2") ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">البائع:</span>
+                    <span>@Model.Seller?.Name (@Model.Seller?.PhoneNumber)</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">تاريخ العملية:</span>
+                    <span>@DateTime.Now.ToString("yyyy/MM/dd hh:mm tt")</span>
+                </div>
+            </div>
+
+            <div class="alert alert-info rounded-3 text-start mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                تم إرسال إشعار فوري وتفاصيل العملية للبائع للبدء في تسليم أو شحن المنتج إليك.
+            </div>
+
+            <div class="d-flex gap-2 justify-content-center">
+                <a asp-controller="Home" asp-action="MyBids" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-clock-history me-1"></i> مزاداتي ومشاركاتي
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-house me-1"></i> تصفح المزيد من المزادات
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

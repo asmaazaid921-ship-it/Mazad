@@ -1,0 +1,132 @@
+@model IEnumerable<Mazad.Models.AuctionItem>
+@{
+    ViewData["Title"] = "مشاركاتي في المزادات";
+    string currentUserId = ViewBag.CurrentUserId as string ?? "";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>المزادات التي شاركت بها</h3>
+    <p class="text-muted">تتبع العروض التي قدمتها وحالة فوزك وسداد المدفوعات</p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4 text-center p-5 bg-white">
+        <i class="bi bi-hammer display-3 text-muted"></i>
+        <h4 class="mt-3 fw-bold">لم تشارك في أي مزاد حتى الآن</h4>
+        <p class="text-muted">تصفح المزادات المتاحة وقدم أول عرض لك لتنافس على السلع المميزة.</p>
+        <div class="mt-2">
+            <a asp-action="Index" class="btn btn-primary rounded-pill px-4">تصفح المزادات الحية الآن</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>المزاد</th>
+                    <th>أعلى عرض لك</th>
+                    <th>السعر الحالي</th>
+                    <th>موقفك الحالي</th>
+                    <th>حالة المزاد</th>
+                    <th class="text-center">الإجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var auction in Model)
+                {
+                    var myTopBid = auction.Bids
+                        .Where(b => b.BidderId == currentUserId)
+                        .OrderByDescending(b => b.Amount)
+                        .FirstOrDefault();
+
+                    var overallTopBid = auction.Bids
+                        .OrderByDescending(b => b.Amount)
+                        .FirstOrDefault();
+
+                    bool isLive = !auction.IsClosed && auction.EndTime > DateTime.UtcNow;
+                    bool isLeading = isLive && (overallTopBid?.BidderId == currentUserId);
+                    bool isOutbid = isLive && (overallTopBid?.BidderId != currentUserId);
+                    bool isWinner = !isLive && (auction.WinnerId == currentUserId);
+
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="~/images/auctions/@auction.MainImage" class="rounded-3 me-3" style="width: 55px; height: 55px; object-fit: cover;" onerror="this.src='/images/default.png'" />
+                                <div>
+                                    <div class="fw-bold text-truncate" style="max-width: 250px;">@auction.Title</div>
+                                    <small class="text-muted">البائع: @auction.Seller?.Name</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-primary">@((myTopBid?.Amount ?? 0).ToString("N2")) ج.م</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-success">@auction.CurrentPrice.ToString("N2") ج.م</span>
+                        </td>
+                        <td>
+                            @if (isLeading)
+                            {
+                                <span class="badge bg-success px-3 py-2 rounded-pill">
+                                    <i class="bi bi-trophy-fill me-1"></i> أنت المتصدر حالياً!
+                                </span>
+                            }
+                            else if (isOutbid)
+                            {
+                                <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> تم تجاوز عرضك
+                                </span>
+                            }
+                            else if (isWinner)
+                            {
+                                if (auction.IsPaid)
+                                {
+                                    <span class="badge bg-primary px-3 py-2 rounded-pill">
+                                        <i class="bi bi-check-circle-fill me-1"></i> فزت وتم الدفع بنجاح
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                        <i class="bi bi-award-fill me-1"></i> فزت بالمزاد! بانتظار الدفع
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary px-3 py-2 rounded-pill">انتهى المزاد</span>
+                            }
+                        </td>
+                        <td>
+                            @if (isLive)
+                            {
+                                <span class="text-success small fw-bold"><i class="bi bi-circle-fill me-1 small"></i>جاري</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">مغلق</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a asp-action="Details" asp-route-id="@auction.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    عرض
+                                </a>
+
+                                @if (isWinner && !auction.IsPaid)
+                                {
+                                    <a asp-controller="Payment" asp-action="Checkout" asp-route-auctionId="@auction.Id" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                                        <i class="bi bi-credit-card me-1"></i> ادفع الآن
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
