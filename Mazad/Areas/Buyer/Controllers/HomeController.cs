@@ -126,10 +126,22 @@ namespace Mazad.Areas.Buyer.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
 
-            if (!ModelState.IsValid)
+            // Fallback if model binder didn't match properties
+            if (model.AuctionItemId == 0 && int.TryParse(Request.Form["NewBid.AuctionItemId"], out int parsedId))
+            {
+                model.AuctionItemId = parsedId;
+            }
+            if (model.Amount == 0 && decimal.TryParse(Request.Form["NewBid.Amount"], out decimal parsedAmount))
+            {
+                model.Amount = parsedAmount;
+            }
+
+            if (!ModelState.IsValid || model.AuctionItemId == 0)
             {
                 TempData["Error"] = "يرجى إدخال مبلغ صحيح للمزايدة.";
-                return RedirectToAction(nameof(Details), new { id = model.AuctionItemId });
+                if (model.AuctionItemId > 0)
+                    return RedirectToAction(nameof(Details), new { id = model.AuctionItemId });
+                return RedirectToAction(nameof(Index));
             }
 
             var (success, message) = await _bidService.PlaceBidAsync(model.AuctionItemId, userId, model.Amount);

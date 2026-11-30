@@ -84,12 +84,12 @@
                 @if (Model.CanBid)
                 {
                     <form asp-action="PlaceBid" method="post">
-                        <input type="hidden" asp-for="NewBid.AuctionItemId" value="@Model.Auction.Id" />
+                        <input type="hidden" name="AuctionItemId" value="@Model.Auction.Id" />
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">مبلغ المزايدة الخاص بك</label>
                             <div class="input-group input-group-lg">
-                                <input asp-for="NewBid.Amount" id="bidAmountInput" type="number" step="1" min="@Model.MinimumNextBid" class="form-control text-center fw-bold text-primary" />
+                                <input name="Amount" id="bidAmountInput" value="@Model.MinimumNextBid" type="number" step="1" min="@Model.MinimumNextBid" class="form-control text-center fw-bold text-primary" required />
                                 <span class="input-group-text">ج.م</span>
                             </div>
                             <div class="form-text text-muted mt-1">
